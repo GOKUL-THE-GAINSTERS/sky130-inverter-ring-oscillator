@@ -11,7 +11,7 @@ A minimum-length CMOS inverter and a 5-stage ring oscillator, designed from my o
 | Monte Carlo, 100 runs | VM sigma = 11.4 mV, FO4 delay sigma = 1.8%, ring frequency sigma = 2.3% |
 | Layout | DRC clean, LVS "Circuits match uniquely" (inverter and ring) |
 
-Full write-up with every derivation, plot and table: [docs/datasheet.pdf](docs/datasheet.pdf)
+Full write-up with every derivation, plot and table: [datasheet.pdf](datasheet.pdf)
 
 ## Design flow
 
@@ -38,7 +38,7 @@ Measured at |Vds| = 0.9 V, the bias each transistor sees at the inverter switchi
 
 Effective un/up = 3.54, well above the textbook 2 to 2.5, which is why I measured instead of assuming.
 
-<img src="images/01_nmos_sqrtId_vs_Vgs.png" width="420"> <img src="images/02_nmos_Id_vs_Vds.png" width="420">
+<img src="01_nmos_sqrtId_vs_Vgs.png" width="420"> <img src="02_nmos_Id_vs_Vds.png" width="420">
 
 ## 2. Inverter design and simulation
 
@@ -52,9 +52,9 @@ Sizing for VM = VDD/2: Wp/Wn = (un/up) x [(VDD/2 - Vtn)/(VDD/2 - |Vtp|)]^2 = 3.0
 | FO4 delay | ~50-60 ps | 56.9 ps |
 | Energy per cycle (FO4) | ~89 fJ | 77.8 fJ |
 
-<img src="images/04_inverter_schematic.png" width="300"> <img src="images/05_inverter_vtc.png" width="540">
+<img src="04_inverter_schematic.png" width="300"> <img src="05_inverter_vtc.png" width="540">
 
-<img src="images/06_inverter_fo4.png" width="840">
+<img src="06_inverter_fo4.png" width="840">
 
 ## 3. Inverter layout and post-layout
 
@@ -66,7 +66,7 @@ PMOS on top in its n-well, NMOS below, metal1 for gate and output, li1 for sourc
 | Energy per cycle | 77.8 fJ | 83.3 fJ (+7.1%) |
 | VM, noise margins | unchanged (C-only extraction does not affect DC) | |
 
-<img src="images/07_inverter_layout.png" width="220"> <img src="images/09_inverter_postlayout.png" width="620">
+<img src="07_inverter_layout.png" width="220"> <img src="09_inverter_postlayout.png" width="620">
 
 ## 4. 5-stage ring oscillator
 
@@ -82,15 +82,15 @@ The step-input model was 30% optimistic: in a ring every input edge is as slow a
 
 Layout: six instances of the inverter cell, metal1 between neighbours, metal2 feedback from stage 5 to stage 1. DRC clean, LVS "Circuits match uniquely".
 
-<img src="images/12_ring_layout.png" width="840">
+<img src="12_ring_layout.png" width="840">
 
 **Post-layout:** 3.16 GHz to 2.51 GHz (-20.6%), which misses my 20% budget by 0.6 points. Energy per cycle shows each node gained about 3.6 fF, mostly from inside the inverter cell. Planned fix: a two-finger PMOS with a shared drain, no unused gate contacts and a shorter output route.
 
 ## 5. Corners, temperature and Monte Carlo
 
-<img src="images/14_pvt.png" width="840">
+<img src="14_pvt.png" width="840">
 
-<img src="images/15_monte_carlo.png" width="840">
+<img src="15_monte_carlo.png" width="840">
 
 | Spec | Nominal | Monte Carlo (100) | PVT (15) |
 |---|---|---|---|
@@ -106,18 +106,20 @@ Layout: six instances of the inverter cell, metal1 between neighbours, metal2 fe
 - A hand model is only as good as its assumptions: the ring's step-input estimate missed by 30% until the input slope was included.
 - Energy per cycle (C = E / VDD^2) is a quick way to find the real load capacitance from a simulation.
 
-More in [docs/learning_notes.md](docs/learning_notes.md).
+More in [learning_notes.md](learning_notes.md).
 
 ## Repository contents
 
-| Folder | Contents |
+| File | Contents |
 |---|---|
-| `docs/` | Datasheet (PDF) and learning notes |
-| `images/` | Plots, schematics and layout screenshots |
-| `scripts/` | `corners.sh` (5 corners x 3 temperatures) and `mc.sh` (Monte Carlo) for ngspice |
-| `results/` | Corner and Monte Carlo results (CSV), ring LVS report |
+| `datasheet.pdf` | Full datasheet with all derivations, plots and tables |
+| `learning_notes.md` | Learning notes |
+| `01_...png` to `15_...png` | Plots, schematics and layout screenshots |
+| `corners.sh`, `mc.sh` | ngspice scripts: 5 corners x 3 temperatures, and Monte Carlo |
+| `corners_results.csv`, `mc_results.csv` | Corner and Monte Carlo results |
+| `ring_osc_lvs_output.txt` | Ring oscillator LVS report |
 
-Schematics (xschem), layouts (Magic `.mag`, GDS) and netlists will be added in `design/`.
+Schematics (xschem), layouts (Magic `.mag`, GDS) and netlists will be added later.
 
 ## Author
 
